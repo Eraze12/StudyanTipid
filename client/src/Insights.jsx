@@ -16,8 +16,8 @@ export default function Insights({ summary, insights, currentDate }) {
   return <>
     <p className="period">{dateLabel(summary.weekStart)} – {dateLabel(currentDate)} · Philippine time</p>
     <div className="insight-stats">
-      <section className="stat stat-0"><h2>Spent this week</h2><strong>{money(summary.weekly)}</strong></section>
-      <section className="stat"><h2>Daily average</h2><strong>{money(insights.average)}</strong><small>Across elapsed days this week</small></section>
+      <section className="stat stat-0"><h2>Spent this week</h2><strong className="expense">{money(summary.weekly)}</strong></section>
+      <section className="stat"><h2>Daily average</h2><strong className="expense">{money(insights.average)}</strong><small>Across elapsed days this week</small></section>
       <section className="stat"><h2>Highest spending category</h2><strong>{insights.breakdown[0]?.name || 'No expenses yet'}</strong></section>
     </div>
     <div className="columns"><section className="panel"><h2>Category breakdown</h2>
@@ -34,14 +34,14 @@ export default function Insights({ summary, insights, currentDate }) {
 export function SafeCard({ estimate, nextDate, balance, detail = false, children }) {
   return <section className="panel safe-card"><h2>Safe to spend</h2>
     {!estimate ? <p className="empty">Choose a future allowance date to estimate your daily spending.</p> :
-      <>{estimate.daily === null ? <p className="notice">Your commitments exceed your balance by <strong>{money(-estimate.available)}</strong>.</p>
+      <>{estimate.daily === null ? <p className="notice">Your commitments exceed your balance by <strong className="expense">{money(-estimate.available)}</strong>.</p>
         : <p className="budget-value">{money(estimate.daily)} <small>per day</small></p>}
         <p className="muted">{estimate.days} {estimate.days === 1 ? 'day' : 'days'} until your allowance on {dateLabel(nextDate)}.</p>
         {detail && <dl className="ledger">
           <div><dt>Current balance</dt><dd>{money(balance)}</dd></div>
           <div><dt>Unpaid payments due by allowance</dt><dd>{money(estimate.payments)}</dd></div>
           <div><dt>Active goal savings</dt><dd>{money(estimate.goals)}</dd></div>
-          <div><dt>Available spending money</dt><dd>{money(estimate.available)}</dd></div>
+          <div><dt>Available spending money</dt><dd className={estimate.available < 0 ? 'expense' : undefined}>{money(estimate.available)}</dd></div>
         </dl>}</>}
     {children}
     <p className="footnote">An estimate based on your recorded balance and commitments. Actual cash available may differ.</p>

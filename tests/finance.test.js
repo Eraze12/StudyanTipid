@@ -3,6 +3,26 @@ import assert from 'node:assert/strict';
 import { summarize, weeklyInsights, safeToSpend } from '../shared/finance.js';
 import { transaction } from '../server/validation.js';
 
+test('weekly budget thresholds use centavos before rounding the displayed percentage', () => {
+  const monday = '2026-11-30';
+  const expense = { date: monday, type: 'expense', category: 'Transportation' };
+  const excluded = [{ ...expense, date: '2026-11-29', amount: 700 },
+    { ...expense, date: '2026-12-01', amount: 25 }, { ...expense, type: 'income', amount: 3000 }];
+  for (const [amount, expected, left] of [[2399.99, 'within', 600.01], [2400, 'near', 600],
+    [3000, 'near', 0], [3000.01, 'over', -.01], [3500, 'over', -500]]) {
+    const summary = summarize([...excluded, { ...expense, amount }], 3000, monday);
+    assert.equal(summary.weekly, amount);
+    assert.equal(summary.budgetStatus, expected);
+    assert.equal(summary.left, left);
+    if (amount === 3500) assert.equal(summary.percent.toFixed(2), '116.67');
+  }
+  for (const budget of [undefined, null, 0]) {
+    const summary = summarize([{ ...expense, amount: 100 }], budget, monday);
+    assert.equal(summary.budgetStatus, 'unset');
+    assert.equal(summary.percent, 0);
+  }
+});
+
 test('weekly insights use elapsed Philippine calendar days and keep older expenses unclassified', () => {
   const date = '2026-12-02';
   const base = { date, type: 'expense', category: 'Food & Drinks', description: '' };

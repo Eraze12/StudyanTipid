@@ -29,8 +29,8 @@ export default function Login({ auth, setupError, retry }) {
   }
   return <main className="entry"><section className="cover">
     <Brand />
-    <div className="cover-title"><h1>Study hard.<br />Spend smart.<br /><em>Stay tipid.</em></h1>
-    <p>Your allowance, expenses, and weekly budget in one place.</p></div>
+    <div className="cover-title"><h1>Make Every <em>Peso Count.</em></h1>
+    <p>Take control of your allowance, keep track of your spending, and work toward your savings goals. Every peso has a purpose.</p></div>
     <div className="ledger-art" aria-hidden="true"><i>₱</i><i>₱</i><i>₱</i></div>
   </section><section className="entry-form"><div>
     <h2>{register ? 'Create your account' : 'Welcome back'}</h2>

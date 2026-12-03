@@ -2,6 +2,7 @@
   --navy: #102e49;
   --ink: #152b41;
   --green: #19694e;
+  --expense: #a1444c;
   --muted: #57697a;
   --line: #dbe3e8;
   --surface: white;
@@ -73,6 +74,7 @@ button:disabled { opacity: .6; cursor: wait; box-shadow: none; }
 .cover-title { margin: auto 0; padding: 4rem 0 6rem; z-index: 1; }
 .cover h1 { font-size: clamp(3.2rem, 6.5vw, 6.6rem); line-height: .98; letter-spacing: -.055em; }
 .cover em { font-style: normal; color: var(--mint); }
+.cover-title h1 em { display: block; }
 .cover p { max-width: 21rem; margin-top: 1.6rem; color: #d7e5ed; font-size: 1.1rem; }
 .ledger-art { position: absolute; bottom: -3.5rem; right: -3rem; transform: rotate(-19deg); opacity: .35; }
 .ledger-art i { display: grid; place-items: center; font: 800 3rem var(--heading); color: #9fe2ac;
@@ -118,6 +120,20 @@ nav a[aria-current] { background: #27516a; color: white; border-color: #577083; 
 .stat-0 { background-color: var(--navy); }
 .stat-0 .icon { color: var(--mint); }
 .stat-1 strong, .amount.income { color: var(--green); }
+.expense, .stat-2 strong, .stat-3 strong, .stat-2 .icon, .stat-3 .icon,
+.breakdown li > div > span { color: var(--expense); }
+.stat-0 .expense { color: color-mix(in srgb, var(--expense) 32%, white); }
+.breakdown, .weekly-budget.over { --progress: var(--expense); }
+.weekly-budget { margin-bottom: .85rem; }
+.weekly-budget .progress-label { margin: .75rem 0 .45rem; }
+.budget-status { padding: .1rem .5rem; border: 1px solid currentColor; border-radius: .3rem;
+  color: var(--green); background: var(--success); font-size: .85rem; font-weight: 700; }
+.near .budget-status { color: var(--ink); background: var(--warning); }
+.over .budget-status { color: var(--expense); background: var(--surface); }
+.budget-detail { margin-top: .55rem; }
+.within .budget-detail strong { color: var(--green); }
+.over .budget-detail { color: var(--expense); }
+.weekly-budget .footnote { margin-top: .25rem; }
 .panel-head a, .progress-label { font-size: .9rem; }
 .budget-value { margin: .85rem 0 .65rem; }
 .budget-value small, .plan-value small { font: 500 .9rem/1.4 "Satoshi", "Segoe UI", system-ui, sans-serif; letter-spacing: normal; }
@@ -149,6 +165,7 @@ progress::-moz-progress-bar { background: var(--progress); }
 .direction { display: grid; place-items: center; width: 2.45rem; aspect-ratio: 1; border: 2px solid currentColor;
   border-radius: .45rem; background: #eaf0f7; color: #365371; font-size: 1.3rem; }
 .direction.income { background: #e4f2e9; color: var(--green); }
+.direction.expense { color: var(--expense); background: color-mix(in srgb, var(--expense) 8%, white); }
 .row-actions, .plan-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .actions { justify-content: flex-end; gap: .8rem; }
 .notice, .success { padding: .9rem; margin-bottom: 1rem; background: var(--warning); border: var(--edge); border-radius: .45rem; overflow-wrap: anywhere; }
@@ -183,6 +200,9 @@ dialog form, .confirm p { margin-top: 1rem; }
 .preview { margin-top: .6rem; }
 .preview small { display: block; }
 .allowance-form { display: flex; align-items: end; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; }
+@media (width > 54rem) {
+  aside nav { flex: 1 0 auto; grid-auto-rows: max-content; align-content: space-evenly; }
+}
 @media (max-width: 68rem) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shell { grid-template-columns: 13rem minmax(0,1fr); }

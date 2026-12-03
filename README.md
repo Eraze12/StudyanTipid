@@ -1,6 +1,6 @@
 # StudyanTipid
 
-Study hard. Spend smart. Stay tipid.
+Make Every Peso Count.
 
 [Open StudyanTipid on Render](https://studyantipid.onrender.com) · [API health](https://studyantipid.onrender.com/api/health)
 

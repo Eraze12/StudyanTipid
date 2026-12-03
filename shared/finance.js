@@ -37,11 +37,18 @@ export function summarize(records, budget, currentDate = today()) {
     if (row.date >= weekStart && row.date <= currentDate) weekly += cents;
     breakdown.set(row.category, (breakdown.get(row.category) || 0) + cents);
   }
+  const limit = cents(budget || 0);
+  let budgetStatus = 'unset';
+  if (limit > 0) {
+    if (weekly > limit) budgetStatus = 'over';
+    else if (weekly * 5 >= limit * 4) budgetStatus = 'near';
+    else budgetStatus = 'within';
+  }
   return {
     income: income / 100, spent: spent / 100, balance: (income - spent) / 100,
     daily: daily / 100, weekly: weekly / 100, weekStart,
-    left: (Math.round(budget * 100) - weekly) / 100,
-    percent: budget ? Math.round(weekly / budget) : 0,
+    left: (limit - weekly) / 100, budgetStatus,
+    percent: limit > 0 ? weekly / limit * 100 : 0,
     breakdown: [...breakdown].sort((a, b) => b[1] - a[1]).map(([name, cents]) =>
       ({ name, amount: cents / 100, percent: Math.round(100 * cents / spent) }))
   };

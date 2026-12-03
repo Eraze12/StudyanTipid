@@ -29,14 +29,23 @@ function History({ rows, edit, remove, busy }) {
   </li>)}</ul>;
 }
 
-function BudgetProgress({ summary, budget }) {
-  return <>
+const budgetLabels = { within: 'Within budget', near: 'Nearing limit', over: 'Over budget' };
+
+function BudgetProgress({ summary }) {
+  const { budgetStatus, left, percent } = summary;
+  const utilization = percent.toLocaleString('en-PH', { maximumFractionDigits: 2 }) + '% used';
+  return <div className={'weekly-budget ' + budgetStatus}>
     <p className="muted">Week of {dateLabel(summary.weekStart)}</p>
-    <p className="budget-value">{money(summary.weekly)} <small>spent this week</small></p>
-    <progress max="100" value={Math.min(summary.percent, 100)} aria-label="Weekly budget used" />
-    {budget > 0 ? <div className="progress-label"><span>{summary.percent}% used</span><strong>{money(Math.abs(summary.left))} {summary.left < 0 ? 'over budget' : 'left'}</strong></div>
-      : <p className="muted">Set a weekly budget to see your remaining amount.</p>}
-  </>;
+    <p className="budget-value expense">{money(summary.weekly)} <small>spent this week</small></p>
+    {budgetStatus === 'unset' ? <p className="muted">Set a weekly budget to see your remaining amount.</p> : <>
+      <div className="progress-label"><span className="budget-status">{budgetLabels[budgetStatus]}</span><span>{utilization}</span></div>
+      <progress max="100" value={Math.min(percent, 100)} aria-label="Weekly budget used" aria-valuetext={utilization} />
+      <p className="budget-detail">{budgetStatus === 'over'
+        ? <>You’re <strong>{money(-left)}</strong> over your weekly budget!</>
+        : <><strong>{money(left)}</strong> remaining in your weekly budget.</>}</p>
+      {budgetStatus === 'near' && <p className="footnote">{left === 0 ? 'You’ve reached your weekly budget.' : 'You’re getting close to your weekly budget.'}</p>}
+    </>}
+  </div>;
 }
 
 function Breakdown({ summary }) {
@@ -120,7 +129,7 @@ export default function Workspace({ user, auth }) {
         <section className={'stat stat-' + i} key={label}><div className="stat-label"><Icon name={statIcons[i]} /><h2>{label}</h2></div><strong>{money(value)}</strong></section>)}</div>
       <div className="columns"><section className="panel"><div className="panel-head"><h2>Weekly budget</h2>
         <a href="/budget" onClick={e => go(e, '/budget')}>Manage budget</a></div>
-        <BudgetProgress budget={data.budget} summary={summary} /></section>
+        <BudgetProgress summary={summary} /></section>
         <SafeCard estimate={estimate} nextDate={data.nextDate}>{pageLink('/budget', 'Plan daily spending')}</SafeCard></div>
       <div className="columns"><section className="panel"><div className="panel-head"><h2>Upcoming expenses</h2>{pageLink('/upcoming', 'Manage payments')}</div>
         {pending.length ? <ul className="preview">{pending.slice(0, 2).map(bill => <li key={bill.id}><span>{bill.name}<small>{dueLabel(bill.dueDate, currentDate)}</small></span><strong>{money(bill.expectedAmount)}</strong></li>)}</ul> : <p className="empty">No unpaid expenses planned.</p>}</section>
@@ -134,7 +143,7 @@ export default function Workspace({ user, auth }) {
     {summary && page === 'Transactions' && <section className="panel"><div className="panel-head"><h2>Transaction history</h2><small>{data.rows.length} recorded</small></div>
       <History rows={data.rows} edit={setEditing} remove={remove} busy={busy} /></section>}
     {summary && page === 'My Budget' && <><div className="columns"><section className="panel"><h2>Weekly spending</h2>
-      <BudgetProgress budget={data.budget} summary={summary} /><p>Weekly limit <strong>{money(data.budget)}</strong></p></section>
+      <BudgetProgress summary={summary} /><p>Weekly limit <strong>{money(data.budget || 0)}</strong></p></section>
       <section className="panel"><h2>Set your budget</h2><p className="muted">Your limit repeats each Monday, Philippine time.</p>
       <BudgetForm budget={data.budget} busy={busy} save={value => mutation(() => api(user, 'settings', 'PUT', { weeklyBudget: value }), 'Weekly budget saved.').catch(err => setError(err.message))} /></section></div>
       <SafeCard estimate={estimate} nextDate={data.nextDate} balance={summary.balance} detail>

@@ -33,7 +33,7 @@ function PlanForm({ goal, mode, row, close, save }) {
         <p>{row.name} · {money(row.targetAmount - row.savedAmount)} still needed</p>
         <MoneyInput name="amount" label="Contribution (₱)" max={(cents(row.targetAmount) - cents(row.savedAmount)) / 100} />
       </> : mode === 'pay' ? <>
-        <p>Record <strong>{money(row.expectedAmount)}</strong> for {row.name} as an expense dated today.</p>
+        <p>Record <strong className="expense">{money(row.expectedAmount)}</strong> for {row.name} as an expense dated today.</p>
         <label>Primary purpose<select name="spendingType" required defaultValue=""><option disabled value="">Choose need or want</option>
           <option value="need">Need</option><option value="want">Want</option></select></label>
       </> : <>
@@ -96,7 +96,7 @@ export default function Plans({ goal, rows, currentDate, write, busy }) {
         <div className="panel-head"><h2>{row.name}</h2><span className="plan-status">{row.status}</span></div>
         <p className="muted">{goal ? (row.targetDate ? 'Target · ' + dateLabel(row.targetDate) : 'No target date') :
           <>{row.category} · {dateLabel(row.dueDate)} {!paid && <span className={daysBetween(currentDate, row.dueDate) <= 3 ? 'due-soon' : ''}>{dueLabel(row.dueDate, currentDate)}</span>}</>}</p>
-        <strong className="plan-value">{money(paid ? target : saved)} <small>/ {money(target)}</small></strong>
+        <strong className={paid ? 'plan-value expense' : 'plan-value'}>{money(paid ? target : saved)} <small>/ {money(target)}</small></strong>
         <progress aria-label={'Progress for ' + row.name} max="100" value={percent} />
         <div className="progress-label"><span>{percent}%</span><strong>{money(remaining)} still needed</strong></div>
         <div className="plan-actions">
