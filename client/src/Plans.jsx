@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { categories, cents, dateLabel, daysBetween, money } from '../../shared/finance.js';
+import DeleteAction from './DeleteAction.jsx';
 
 function MoneyInput({ label, name, value, zero = false, max = 999999999.99 }) {
   return <label>{label}<input name={name} type="number" inputMode="decimal" step=".01" required
@@ -76,8 +77,6 @@ export default function Plans({ goal, rows, currentDate, write, busy }) {
     return write(base, row ? 'PUT' : 'POST', values, goal ? 'Goal saved.' : 'Upcoming expense saved.');
   }
   async function remove(row) {
-    const note = row.status === 'paid' ? ' The recorded transaction will stay in history.' : '';
-    if (!window.confirm('Delete ' + row.name + '?' + note)) return;
     try { await write(path + '/' + row.id, 'DELETE', undefined, 'Record deleted.'); }
     catch (err) { setError(err.message); }
   }
@@ -96,15 +95,16 @@ export default function Plans({ goal, rows, currentDate, write, busy }) {
       return <article className="panel plan" key={row.id}>
         <div className="panel-head"><h2>{row.name}</h2><span className="plan-status">{row.status}</span></div>
         <p className="muted">{goal ? (row.targetDate ? 'Target · ' + dateLabel(row.targetDate) : 'No target date') :
-          row.category + ' · ' + dateLabel(row.dueDate) + (paid ? '' : ' · ' + dueLabel(row.dueDate, currentDate))}</p>
-        <strong>{money(paid ? target : saved)} / {money(target)}</strong>
+          <>{row.category} · {dateLabel(row.dueDate)} {!paid && <span className={daysBetween(currentDate, row.dueDate) <= 3 ? 'due-soon' : ''}>{dueLabel(row.dueDate, currentDate)}</span>}</>}</p>
+        <strong className="plan-value">{money(paid ? target : saved)} <small>/ {money(target)}</small></strong>
         <progress aria-label={'Progress for ' + row.name} max="100" value={percent} />
-        <div className="progress-label"><span>{percent}%</span><span>{money(remaining)} still needed</span></div>
+        <div className="progress-label"><span>{percent}%</span><strong>{money(remaining)} still needed</strong></div>
         <div className="plan-actions">
           {goal && row.status === 'active' && remaining > 0 && <button disabled={busy} onClick={() => setForm({ mode:'contribute', row })}>Add contribution</button>}
           {!goal && !paid && <button disabled={busy} onClick={() => setForm({ mode:'pay', row })}>Mark as paid</button>}
           {!paid && <button disabled={busy} onClick={() => setForm({ mode:'edit', row })}>Edit</button>}
-          <button disabled={busy} onClick={() => remove(row)}>Delete</button>
+          <DeleteAction disabled={busy} onConfirm={() => remove(row)} message={'Delete ' + row.name + '?' +
+            (paid ? ' The recorded transaction will stay in history.' : '')} />
         </div>
       </article>;
     })}</div>

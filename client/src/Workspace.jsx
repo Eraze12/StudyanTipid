@@ -6,19 +6,26 @@ import { Brand } from './Brand.jsx';
 import TransactionForm from './TransactionForm.jsx';
 import Insights, { PurposeMix, SafeCard } from './Insights.jsx';
 import Plans, { dueLabel } from './Plans.jsx';
+import Icon from './Icon.jsx';
+import DeleteAction from './DeleteAction.jsx';
 
 const pages = { '/': 'Dashboard', '/transactions': 'Transactions', '/budget': 'My Budget',
   '/goals': 'Tipid Goals', '/upcoming': 'Be Ready For', '/insights': 'Spending Insights' };
-const navSign = ['▦', '⇄', '◴', '◎', '◷', '▤'];
+const navIcons = ['dashboard', 'transactions', 'wallet', 'target', 'calendar', 'insights'];
+const statIcons = ['wallet', 'income', 'expense', 'calendar'];
 
 function History({ rows, edit, remove, busy }) {
   if (!rows.length) return <p className="empty">Add your first allowance or expense to start your history.</p>;
   return <ul className="history">{rows.map(row => <li key={row.id}>
     <span className={'direction ' + row.type} aria-hidden="true">{row.type === 'income' ? '↓' : '↑'}</span>
-    <div className="row-title"><strong>{row.description || row.category}</strong><small>{row.category} · {dateLabel(row.date)}
-      {row.type === 'expense' && ' · ' + ({need:'Need', want:'Want'}[row.spendingType] || 'Unclassified')}</small></div>
+    <div className="row-title"><strong>{row.description || row.category}</strong><small className="row-meta">
+      <span>{row.category}</span>{row.type === 'expense' && <span className={'purpose-tag ' + (row.spendingType || 'unclassified')}>
+        {{need:'Need', want:'Want'}[row.spendingType] || 'Unclassified'}</span>}<time dateTime={row.date}>{dateLabel(row.date)}</time>
+    </small></div>
     <strong className={'amount ' + row.type}>{row.type === 'income' ? '+' : '−'}{money(row.amount)}</strong>
-    {edit && <div className="row-actions"><button onClick={() => edit(row)} disabled={busy}>Edit</button><button onClick={() => remove(row)} disabled={busy}>Delete</button></div>}
+    {edit && <div className="row-actions"><button onClick={() => edit(row)} disabled={busy}>Edit</button>
+      <DeleteAction disabled={busy} onConfirm={() => remove(row)} message={'Delete this transaction for ' + money(row.amount) + '?' +
+        (row.upcomingExpenseId ? ' Its linked upcoming expense will reopen if it still exists.' : '')} /></div>}
   </li>)}</ul>;
 }
 
@@ -87,8 +94,6 @@ export default function Workspace({ user, auth }) {
     } finally { setBusy(false); }
   }
   async function remove(row) {
-    const note = row.upcomingExpenseId ? ' Its linked upcoming expense will reopen if it still exists.' : '';
-    if (!window.confirm('Delete this transaction for ' + money(row.amount) + '?' + note)) return;
     try { await mutation(() => api(user, 'transactions/' + row.id, 'DELETE'), 'Transaction deleted.'); }
     catch (err) { setError(err.message); }
   }
@@ -102,17 +107,17 @@ export default function Workspace({ user, auth }) {
   return <div className="shell"><aside>
     <Brand /><nav aria-label="Main navigation">{Object.entries(pages).map(([dest, name], i) =>
       <a key={dest} href={dest} onClick={e => go(e, dest)} aria-current={page === name ? 'page' : undefined}>
-      <span aria-hidden="true">{navSign[i]}</span>{name}</a>)}</nav>
+      <Icon name={navIcons[i]} />{name}</a>)}</nav>
     <div className="account"><small>{user.email}</small><button onClick={() => signOut(auth).catch(err => setError(err.message))}>Sign out</button></div>
   </aside><main className="workspace">
-    <header className="page-head"><div><p className="date">{dateLabel(currentDate)}</p><h1>{page}</h1></div>
+    <header className="page-head"><div><p className="date"><Icon name="calendar" />{dateLabel(currentDate)}</p><h1>{page}</h1></div>
     {['Dashboard', 'Transactions'].includes(page) && <button className="primary" disabled={!data || busy} onClick={() => setEditing(null)}>＋ Add transaction</button>}</header>
     {error && <div className="notice" role="alert">{error} <button onClick={() => refresh().catch(err => setError(err.message))}>Reload records</button></div>}
     {message && <p role="status" className="success">{message}</p>}
     {!data && !error && <p role="status">Loading your records…</p>}
     {summary && page === 'Dashboard' && <>
       <div className="stats">{[['Remaining balance', summary.balance], ['Total allowance received', summary.income], ['Total expenses', summary.spent], ["Today's spending", summary.daily]].map(([label, value], i) =>
-        <section className={'stat stat-' + i} key={label}><h2>{label}</h2><strong>{money(value)}</strong></section>)}</div>
+        <section className={'stat stat-' + i} key={label}><div className="stat-label"><Icon name={statIcons[i]} /><h2>{label}</h2></div><strong>{money(value)}</strong></section>)}</div>
       <div className="columns"><section className="panel"><div className="panel-head"><h2>Weekly budget</h2>
         <a href="/budget" onClick={e => go(e, '/budget')}>Manage budget</a></div>
         <BudgetProgress budget={data.budget} summary={summary} /></section>

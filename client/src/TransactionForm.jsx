@@ -31,7 +31,7 @@ export default function TransactionForm({ row, close, save }) {
       {type === 'expense' && <label>Primary purpose<select name="spendingType" defaultValue={row?.spendingType || ''} required>
         <option value="" disabled>Choose need or want</option><option value="need">Need</option><option value="want">Want</option>
       </select><small>For a mixed purchase, choose its main purpose.</small></label>}
-      <label>Description <small>(optional)</small><input name="description" maxLength="200" defaultValue={row?.description} /></label>
+      <label><span>Description <small>(optional)</small></span><input name="description" maxLength="200" defaultValue={row?.description} /></label>
       {error && <p role="alert" className="notice">{error}</p>}
       <div className="actions"><button type="button" onClick={close} disabled={busy}>Cancel</button><button className="primary" disabled={busy}>{busy ? 'Saving…' : 'Save transaction'}</button></div>
     </form>
