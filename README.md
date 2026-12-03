@@ -2,6 +2,8 @@
 
 Study hard. Spend smart. Stay tipid.
 
+[Open StudyanTipid on Render](https://studyantipid.onrender.com) · [API health](https://studyantipid.onrender.com/api/health)
+
 StudyanTipid helps students track allowances, expenses and weekly budgets in Philippine pesos. Register with email and password, record income or an expense, then review the dashboard. Transactions can be edited or deleted from the history. Each account has its own records and weekly spending limit.
 
 The React frontend uses relative Express REST endpoints. Express verifies Firebase ID tokens and uses Firebase Admin to read and write Cloud Firestore. Vite builds the frontend for the same Express process that serves the API.
