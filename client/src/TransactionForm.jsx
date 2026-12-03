@@ -13,6 +13,7 @@ export default function TransactionForm({ row, close, save }) {
     setBusy(true);
     try {
       await save({ type, category: type === 'income' ? incomeCategory : form.get('category'),
+        ...(type === 'expense' && { spendingType: form.get('spendingType') }),
         date: form.get('date'), description: form.get('description'), amount: Number(form.get('amount')) });
     } catch (err) { setError(err.message); setBusy(false); }
   }
@@ -27,6 +28,9 @@ export default function TransactionForm({ row, close, save }) {
       </div>
       {type === 'expense' && <label>Category<select name="category" defaultValue={row?.type === 'expense' ? row.category : categories[0]}>
         {categories.map(name => <option key={name}>{name}</option>)}</select></label>}
+      {type === 'expense' && <label>Primary purpose<select name="spendingType" defaultValue={row?.spendingType || ''} required>
+        <option value="" disabled>Choose need or want</option><option value="need">Need</option><option value="want">Want</option>
+      </select><small>For a mixed purchase, choose its main purpose.</small></label>}
       <label>Description <small>(optional)</small><input name="description" maxLength="200" defaultValue={row?.description} /></label>
       {error && <p role="alert" className="notice">{error}</p>}
       <div className="actions"><button type="button" onClick={close} disabled={busy}>Cancel</button><button className="primary" disabled={busy}>{busy ? 'Saving…' : 'Save transaction'}</button></div>

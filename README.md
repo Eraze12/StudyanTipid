@@ -6,6 +6,8 @@ Study hard. Spend smart. Stay tipid.
 
 StudyanTipid helps students track allowances, expenses and weekly budgets in Philippine pesos. Register with email and password, record income or an expense, then review the dashboard. Transactions can be edited or deleted from the history. Each account has its own records and weekly spending limit.
 
+Expenses can be classified as needs or wants within any existing category. Spending Insights shows spending since Monday, the average per elapsed calendar day, category totals, and a rule-based TipidTip. Earlier expenses without a classification appear as **Unclassified** until edited.
+
 The React frontend uses relative Express REST endpoints. Express verifies Firebase ID tokens and uses Firebase Admin to read and write Cloud Firestore. Vite builds the frontend for the same Express process that serves the API.
 
 ## Run the production build locally
@@ -50,9 +52,23 @@ Express scopes data to the verified user's UID. Transactions are stored at `user
 | /api/firebase-config | GET | Public authentication configuration |
 | /api/transactions | GET, POST | List or create a transaction |
 | /api/transactions/:id | PUT, DELETE | Edit or delete an owned transaction |
-| /api/settings | GET, PUT | Read or save the weekly budget |
+| /api/settings | GET, PUT | Read or save the weekly budget and next allowance date |
+| /api/savingsGoals | GET, POST | List or create savings goals |
+| /api/savingsGoals/:id | PUT, DELETE | Edit or remove a goal |
+| /api/savingsGoals/:id/contributions | POST | Allocate savings to an active goal |
+| /api/upcomingExpenses | GET, POST | List or create planned payments |
+| /api/upcomingExpenses/:id | PUT, DELETE | Edit an unpaid commitment or remove a plan |
+| /api/upcomingExpenses/:id/pay | POST | Record a payment and its linked expense together |
 
-Transactions and settings require an `Authorization: Bearer <Firebase ID token>` header.
+Transactions, settings, goals and upcoming expenses require an `Authorization: Bearer <Firebase ID token>` header. Firestore keeps goals in `users/{uid}/savingsGoals` and commitments in `users/{uid}/upcomingExpenses`. Edits, contributions and payment requests include the record's current version.
+
+## Planning an allowance
+
+1. Under **My Budget**, set the next allowance date. Safe to spend subtracts the full expected amount of unpaid bills due by that date (including overdue bills) and the saved amount of active goals from the current balance. It divides the result by the days before allowance day and rounds down to a centavo. A shortfall displays a warning.
+2. Use **Tipid Goals** to allocate savings. Contributions leave the transaction balance unchanged. A fully funded goal stays reserved until released or removed. If you use goal savings for an upcoming bill, release or reduce that allocation when assigning the money to the bill.
+3. Use **Be Ready For** to track a bill and how much you have set aside. The set-aside is already part of the expected payment. **Mark as paid** records the expected amount as one expense dated today and releases the bill reservation. Edit the estimate first if the actual amount differs. Removing a paid plan keeps its financial history. Deleting its linked transaction reopens the plan if it still exists.
+
+Run `node --test tests/finance.test.js` to check weekly boundaries, legacy classifications, reservation rules and daily estimates.
 
 ## Academic demonstration
 

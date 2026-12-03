@@ -94,6 +94,34 @@ dialog { width: min(30rem, calc(100% - 2rem)); padding: 1.4rem; border: 1px soli
 dialog::backdrop { background: #12283bc7; }
 dialog form { margin-top: 1rem; }
 .form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.period, .plan-intro { margin-bottom: 1.25rem; }
+.insight-stats, .plan-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.insight-stats .stat strong { margin-bottom: .3rem; }
+.plan-intro .muted { margin: 0; max-width: 40rem; }
+.plan { overflow-wrap: anywhere; }
+.plan progress { margin-top: .65rem; }
+.plan-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.plan-status { border-radius: 1rem; background: #ecf2f3; color: #254651; padding: .15rem .65rem; font-size: .85rem; text-transform: capitalize; }
+.purpose-mix { margin: 1rem 0; }
+.mix-track { display: flex; height: .75rem; border-radius: 1rem; background: #e7eef0; overflow: hidden; }
+.mix-track span { flex-basis: 0; }
+.purpose-mix ul { display: flex; flex-wrap: wrap; gap: .6rem 1rem; padding: 0; margin: .7rem 0; list-style: none; }
+.purpose-mix li { display: flex; align-items: center; gap: .25rem; font-size: .9rem; }
+.dot { width: .65rem; height: .65rem; border-radius: 50%; }
+.purpose-mix .need { background: #33805d; }
+.purpose-mix .want { background: #4772a6; }
+.purpose-mix .unclassified { background: #adb8c1; }
+.tip { border-left: .2rem solid #81b496; padding-left: .75rem; margin-top: .8rem; }
+.safe-card { border-top: .22rem solid #33805d; }
+.safe-card .notice { margin: 1rem 0; }
+.footnote { color: var(--muted); font-size: .9rem; margin-top: .8rem; }
+.ledger { max-width: 38rem; }
+.ledger div, .preview li { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.ledger dd { margin: 0; font-weight: 650; }
+.preview { list-style: none; margin: .6rem 0 0; padding: 0; overflow-wrap: anywhere; }
+.preview small { display: block; }
+.allowance-form { display: flex; align-items: end; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
+aside { overflow-y: auto; }
 @media (max-width: 68rem) {
   .stats { grid-template-columns: 1fr 1fr; }
   .shell { grid-template-columns: 11.75rem minmax(0,1fr); }
@@ -119,6 +147,8 @@ dialog form { margin-top: 1rem; }
   aside { padding: .75rem; }
   nav a { gap: .25rem; font-size: .875rem; }
   nav a span { width: auto; }
+  nav a span { display: none; }
+  nav a { min-height: 2.75rem; text-align: center; line-height: 1.15; }
   .workspace { padding: 1.1rem; }
   .stats, .columns { grid-template-columns: minmax(0,1fr); gap: .65rem; }
   .stat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }

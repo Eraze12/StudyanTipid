@@ -1,4 +1,4 @@
-import { categories, incomeCategory, today } from '../shared/finance.js';
+import { categories, incomeCategory, today, validDate } from '../shared/finance.js';
 
 export function validAmount(value, minimum = 0.01) {
   return typeof value === 'number' && Number.isFinite(value) && value >= minimum &&
@@ -12,12 +12,17 @@ export function transaction(body) {
   if (type === 'expense' && !categories.includes(category)) throw invalid('Choose an expense category.');
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today())
     throw invalid('Choose today or an earlier date.');
-  const parsed = new Date(date + 'T00:00:00Z');
-  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date)
+  if (!validDate(date))
     throw invalid('Choose a valid date.');
   if (typeof description !== 'string' || description.trim().length > 200)
     throw invalid('Keep the description within 200 characters.');
-  return { amount, type, category: type === 'income' ? incomeCategory : category, description: description.trim(), date };
+  const fields = { amount, type, category: type === 'income' ? incomeCategory : category, description: description.trim(), date };
+  // Older clients omit classification. Preserve their requests and existing classifications.
+  if (type === 'expense' && body.spendingType !== undefined) {
+    if (!['need', 'want'].includes(body.spendingType)) throw invalid('Choose Need or Want.');
+    fields.spendingType = body.spendingType;
+  }
+  return fields;
 }
 
 export function invalid(message) {
